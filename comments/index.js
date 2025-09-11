@@ -28,7 +28,7 @@ app.post('/post/:id/comments',async(req,res)=>{
 
     commentsByPostId[req.params.id]=comments;
 
-    await axios.post("http://localhost:4005/events",{
+    await axios.post("http://event-srv:4005/events",{
         type:"CommentCreated",
         data:{
             id:commentId,
@@ -45,6 +45,7 @@ app.post('/post/:id/comments',async(req,res)=>{
 
 app.post("/events",async(req,res)=>{
     const {type,data} = req.body;
+    console.log(type);
 
     if(type==="CommentModerated"){ 
         const  {id,postId,status,content} = data ;
@@ -55,7 +56,7 @@ app.post("/events",async(req,res)=>{
 
         comment.status = status;
 
-        await axios.post("http://localhost:4005/events",{
+        await axios.post("http://event-srv:4005/events",{
         type:"CommentUpdated",
         data:{
             id,

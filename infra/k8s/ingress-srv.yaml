@@ -1,0 +1,48 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-srv
+  annotations:
+    # This annotation is still used for regex support in ingress-nginx
+    nginx.ingress.kubernetes.io/use-regex: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: posts.com
+      http:
+        paths:
+          # This path has no regex, so Prefix is correct.
+          - path: /post/create
+            pathType: Prefix
+            backend:
+              service:
+                name: posts-clusterip-srv
+                port:
+                  number: 4000
+          
+          # This path has no regex, so Prefix is correct.
+          - path: /posts
+            pathType: Prefix
+            backend:
+              service:
+                name: query-srv
+                port: 
+                  number: 4002
+          
+          # THIS IS THE KEY FIX: Change pathType to ImplementationSpecific for regex.
+          - path: /post/?(.*)/comments
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: comment-srv 
+                port: 
+                  number: 4001
+          
+          # THIS IS THE KEY FIX: Change pathType to ImplementationSpecific for regex.
+          - path: /?(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: client-srv 
+                port: 
+                  number: 3000
